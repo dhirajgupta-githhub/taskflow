@@ -2,7 +2,7 @@
 
 A task manager web app where each user has their own private task list.
 
-**Live demo:** https://taskflow-mj7r.onrender.com/login?next=%2F
+**Live demo:** https://taskflow-mj7r.onrender.com
 
 The demo runs on a free server, so the first load can take about a minute. Demo accounts are cleared from time to time.
 
@@ -25,7 +25,7 @@ Python, Flask, SQLAlchemy, SQLite, Flask-Login, HTML and CSS. Deployed on Render
 These commands are for Windows:
 
 ```
-git clone https://github.com/dhirajguptatech/taskflow.git
+git clone https://github.com/dhirajgupta-githhub/taskflow.git
 cd taskflow
 python -m venv venv
 venv\Scripts\activate
