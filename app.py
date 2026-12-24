@@ -1,7 +1,8 @@
 import os
 
-from flask import Flask, flash, redirect, render_template, request, url_for
-from flask_login import (LoginManager, UserMixin, login_required,
+from flask import (Flask, abort, flash, redirect, render_template, request,
+                   url_for)
+from flask_login import (LoginManager, UserMixin, current_user, login_required,
                          login_user, logout_user)
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -21,6 +22,13 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
 
 
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    done = db.Column(db.Boolean, default=False, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
@@ -29,7 +37,55 @@ def load_user(user_id):
 @app.route("/")
 @login_required
 def home():
-    return render_template("home.html")
+    tasks = Task.query.filter_by(user_id=current_user.id).all()
+    return render_template("home.html", tasks=tasks)
+
+
+def get_my_task(task_id):
+    task = db.session.get(Task, task_id)
+    if task is None or task.user_id != current_user.id:
+        abort(404)
+    return task
+
+
+@app.route("/tasks/add", methods=["POST"])
+@login_required
+def add_task():
+    title = request.form["title"].strip()
+    if title:
+        db.session.add(Task(title=title[:200], user_id=current_user.id))
+        db.session.commit()
+    return redirect(url_for("home"))
+
+
+@app.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_task(task_id):
+    task = get_my_task(task_id)
+    if request.method == "POST":
+        title = request.form["title"].strip()
+        if title:
+            task.title = title[:200]
+            db.session.commit()
+        return redirect(url_for("home"))
+    return render_template("edit.html", task=task)
+
+
+@app.route("/tasks/<int:task_id>/toggle", methods=["POST"])
+@login_required
+def toggle_task(task_id):
+    task = get_my_task(task_id)
+    task.done = not task.done
+    db.session.commit()
+    return redirect(url_for("home"))
+
+
+@app.route("/tasks/<int:task_id>/delete", methods=["POST"])
+@login_required
+def delete_task(task_id):
+    db.session.delete(get_my_task(task_id))
+    db.session.commit()
+    return redirect(url_for("home"))
 
 
 @app.route("/register", methods=["GET", "POST"])
