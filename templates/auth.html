@@ -1,0 +1,10 @@
+<!doctype html>
+<title>{{ title }} - TaskFlow</title>
+<h1>{{ title }}</h1>
+{% for message in get_flashed_messages() %}<p>{{ message }}</p>{% endfor %}
+<form method="post">
+    <p><input name="username" placeholder="Username" required></p>
+    <p><input name="password" type="password" placeholder="Password" required></p>
+    <button>{{ title }}</button>
+</form>
+<p><a href="/register">Register</a> | <a href="/login">Login</a></p>
