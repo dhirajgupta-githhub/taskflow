@@ -1,10 +1,30 @@
 <!doctype html>
-<title>{{ title }} - TaskFlow</title>
-<h1>{{ title }}</h1>
-{% for message in get_flashed_messages() %}<p>{{ message }}</p>{% endfor %}
-<form method="post">
-    <p><input name="username" placeholder="Username" required></p>
-    <p><input name="password" type="password" placeholder="Password" required></p>
-    <button>{{ title }}</button>
-</form>
-<p><a href="/register">Register</a> | <a href="/login">Login</a></p>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} - TaskFlow</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <main class="small">
+        <h1>{{ title }}</h1>
+        {% for message in get_flashed_messages() %}
+        <p class="message">{{ message }}</p>
+        {% endfor %}
+        <form class="stack" method="post">
+            <input name="username" placeholder="Username" aria-label="Username" required>
+            <input name="password" type="password" placeholder="Password" aria-label="Password" required>
+            <button>{{ title }}</button>
+        </form>
+        {% if title == "Login" %}
+        New here? <a href="/register">Create an account</a>
+        {% else %}
+        Already have an account? <a href="/login">Log in</a>
+        {% endif %}
+    </main>
+</body>
+
+</html>

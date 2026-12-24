@@ -1,8 +1,22 @@
 <!doctype html>
-<title>Edit task - TaskFlow</title>
-<h1>Edit task</h1>
-<form method="post">
-    <input name="title" value="{{ task.title }}" maxlength="200" required>
-    <button>Save</button>
-</form>
-<a href="/">Cancel</a>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit task - TaskFlow</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <main class="small">
+        <h1>Edit task</h1>
+        <form class="stack" method="post">
+            <input name="title" value="{{ task.title }}" aria-label="Task" maxlength="200" required>
+            <button>Save</button>
+        </form>
+        <a href="/">Cancel</a>
+    </main>
+</body>
+
+</html>
