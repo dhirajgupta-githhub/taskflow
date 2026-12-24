@@ -127,3 +127,61 @@ a:focus-visible {
     border-color: #b3402e;
     color: #b3402e;
 }
+
+select {
+    padding: 11px 12px;
+    border: 1px solid #9db5ab;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.add {
+    flex-wrap: wrap;
+}
+
+.add input[name="title"] {
+    flex: 1 1 100%;
+}
+
+.add select,
+.add input[type="date"] {
+    flex: 1 1 120px;
+    width: auto;
+}
+
+.task .info {
+    flex: 1 1 200px;
+}
+
+.details {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 14px;
+    color: #5d756d;
+}
+
+.priority {
+    padding: 1px 9px;
+    border-radius: 6px;
+    background: #e3e9e6;
+    color: #3c524b;
+}
+
+.priority.high {
+    background: #f9ddd7;
+    color: #8c2a1a;
+}
+
+.priority.medium {
+    background: #fdf1d6;
+    color: #704c00;
+}
+
+.overdue {
+    color: #b3402e;
+    font-weight: 600;
+}

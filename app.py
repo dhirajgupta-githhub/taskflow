@@ -1,4 +1,5 @@
 import os
+from datetime import date
 
 from flask import (Flask, abort, flash, redirect, render_template, request,
                    url_for)
@@ -9,11 +10,13 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-key")
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///taskflow.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///tasks.db"
 
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
+
+PRIORITIES = ["High", "Medium", "Low"]
 
 
 class User(UserMixin, db.Model):
@@ -26,7 +29,14 @@ class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     done = db.Column(db.Boolean, default=False, nullable=False)
+    priority = db.Column(db.String(10), default="Medium", nullable=False)
+    due_date = db.Column(db.Date)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+
+    @property
+    def overdue(self):
+        return (not self.done and self.due_date is not None
+                and self.due_date < date.today())
 
 
 @login_manager.user_loader
@@ -38,7 +48,10 @@ def load_user(user_id):
 @login_required
 def home():
     tasks = Task.query.filter_by(user_id=current_user.id).all()
-    return render_template("home.html", tasks=tasks)
+    # Unfinished first, then earliest due date, then highest priority
+    tasks.sort(key=lambda t: (t.done, t.due_date or date.max,
+                              PRIORITIES.index(t.priority)))
+    return render_template("home.html", tasks=tasks, priorities=PRIORITIES)
 
 
 def get_my_task(task_id):
@@ -48,12 +61,27 @@ def get_my_task(task_id):
     return task
 
 
+def save_form_to(task):
+    """Copy the submitted form into a task. Returns False if it has no title."""
+    title = request.form["title"].strip()
+    if not title:
+        return False
+    task.title = title[:200]
+    priority = request.form.get("priority")
+    task.priority = priority if priority in PRIORITIES else "Medium"
+    try:
+        task.due_date = date.fromisoformat(request.form.get("due_date", ""))
+    except ValueError:
+        task.due_date = None
+    return True
+
+
 @app.route("/tasks/add", methods=["POST"])
 @login_required
 def add_task():
-    title = request.form["title"].strip()
-    if title:
-        db.session.add(Task(title=title[:200], user_id=current_user.id))
+    task = Task(user_id=current_user.id)
+    if save_form_to(task):
+        db.session.add(task)
         db.session.commit()
     return redirect(url_for("home"))
 
@@ -63,12 +91,10 @@ def add_task():
 def edit_task(task_id):
     task = get_my_task(task_id)
     if request.method == "POST":
-        title = request.form["title"].strip()
-        if title:
-            task.title = title[:200]
+        if save_form_to(task):
             db.session.commit()
         return redirect(url_for("home"))
-    return render_template("edit.html", task=task)
+    return render_template("edit.html", task=task, priorities=PRIORITIES)
 
 
 @app.route("/tasks/<int:task_id>/toggle", methods=["POST"])
